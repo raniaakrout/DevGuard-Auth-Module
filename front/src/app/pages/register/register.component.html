@@ -1,0 +1,69 @@
+<div class="page">
+  <div class="card">
+    <div class="brand">
+      <span class="brand-mark">DG</span>
+      <div>
+        <h1>Create account</h1>
+        <p class="subtitle">DevGuard Auth &middot; registration</p>
+      </div>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="banner error" role="alert">{{ errorMessage() }}</div>
+    }
+
+    @if (successMessage()) {
+      <div class="banner success" role="status">{{ successMessage() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="alice@devguard.test"
+          autocomplete="email" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <span class="hint">Enter a valid email address.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          placeholder="3 to 50 characters"
+          autocomplete="username" />
+        @if (form.controls.username.touched && form.controls.username.invalid) {
+          <span class="hint">Username must be between 3 and 50 characters.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="At least 8 characters"
+          autocomplete="new-password" />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <span class="hint">Password must be at least 8 characters.</span>
+        }
+      </div>
+
+      <button class="primary" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Creating account…' : 'Register' }}
+      </button>
+    </form>
+
+    <p class="footer-link">
+      Already registered?
+      <a routerLink="/login">Sign in</a>
+    </p>
+  </div>
+</div>

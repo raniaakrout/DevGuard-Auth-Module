@@ -1,0 +1,186 @@
+<div class="page wide">
+  <header class="dash-header">
+    <div>
+      <p class="eyebrow">Dashboard</p>
+      <h1>Security overview</h1>
+    </div>
+    <div class="dash-actions">
+      <button class="ghost" type="button" (click)="logout()" [disabled]="busy() !== null">
+        Sign out
+      </button>
+    </div>
+  </header>
+
+  @if (actionError()) {
+    <div class="banner error" role="alert">{{ actionError() }}</div>
+  }
+  @if (message()) {
+    <div class="banner success" role="status">{{ message() }}</div>
+  }
+
+  <section class="grid">
+    <!-- ─────────────── Current user (behind a button) ─────────────── -->
+    <div class="card">
+      <div class="card-head">
+        <h2>Current user</h2>
+        <button class="ghost small-btn" type="button" (click)="toggleDetails()"
+                [disabled]="busy() !== null">
+          {{ showDetails() ? 'Hide details' : 'Show my details' }}
+        </button>
+      </div>
+
+      @if (userError()) {
+        <div class="banner error" role="alert">{{ userError() }}</div>
+      }
+
+      @if (showDetails()) {
+        @if (loadingUser()) {
+          <p class="muted">Loading user…</p>
+        } @else if (user(); as u) {
+          <div class="user-row">
+            <span class="avatar">{{ u.username.charAt(0) | uppercase }}</span>
+            <div>
+              <p class="user-name">{{ u.username }}</p>
+              <p class="muted">{{ u.email }}</p>
+            </div>
+            <span class="badge" [class.badge-admin]="u.role === 'ADMIN'">{{ u.role }}</span>
+          </div>
+
+          <dl class="kv">
+            <div><dt>User ID</dt><dd>{{ u.id }}</dd></div>
+            <div><dt>Status</dt><dd>{{ u.enabled ? 'Enabled' : 'Disabled' }}</dd></div>
+            <div><dt>Created</dt><dd>{{ u.createdAt | date: 'medium' }}</dd></div>
+          </dl>
+        } @else {
+          <p class="muted">No user loaded.</p>
+        }
+      } @else {
+        <p class="muted">Hidden. Press the button to call <code>GET /api/auth/me</code>.</p>
+      }
+    </div>
+
+    <!-- ─────────────── JWK cache counters ─────────────── -->
+    <div class="card">
+      <div class="card-head">
+        <h2>JWK cache <span class="pill">live</span></h2>
+        <button class="ghost small-btn" type="button" (click)="refreshStats()"
+                [disabled]="busy() !== null">
+          Refresh counters
+        </button>
+      </div>
+
+      @if (statsError()) {
+        <!-- The backend restricts this route to the ADMIN role (403 otherwise). -->
+        <div class="banner warn" role="alert">{{ statsError() }}</div>
+        <p class="muted small">Statistics require an ADMIN account.</p>
+      } @else if (stats(); as s) {
+        <div class="tiles">
+          <div class="tile hit">
+            <span class="tile-value">{{ s.hitCount }}</span>
+            <span class="tile-label">Hit count</span>
+            @if (hitDelta() > 0) {
+              <span class="delta up">+{{ hitDelta() }}</span>
+            }
+          </div>
+          <div class="tile miss">
+            <span class="tile-value">{{ s.missCount }}</span>
+            <span class="tile-label">Miss count</span>
+            @if (missDelta() > 0) {
+              <span class="delta up">+{{ missDelta() }}</span>
+            }
+          </div>
+        </div>
+
+        <dl class="kv">
+          <div><dt>Hit rate</dt><dd>{{ s.hitRate * 100 | number: '1.0-1' }} %</dd></div>
+          <div><dt>Loads</dt><dd>{{ s.loadCount }}</dd></div>
+          <div><dt>Evictions</dt><dd>{{ s.evictionCount }}</dd></div>
+          <div><dt>Entries</dt><dd>{{ s.estimatedSize }}</dd></div>
+        </dl>
+      } @else {
+        <p class="muted">Waiting for the first sample…</p>
+      }
+
+      <p class="muted small">
+        Last read: {{ (lastUpdated() | date: 'mediumTime') || '—' }}
+      </p>
+
+      <p class="muted small note">
+        Counters move when a request carries a
+        <strong>signed JWT</strong>: the filter resolves
+        <code>kid → PublicKey</code> through the Caffeine cache.
+        A token-less request never reaches the cache.
+      </p>
+    </div>
+  </section>
+
+  <!-- ─────────────── Actions: every backend API as a button ─────────────── -->
+  <div class="card actions">
+    <div class="card-head">
+      <h2>API actions</h2>
+      @if (busy()) {
+        <span class="muted small">working…</span>
+      }
+    </div>
+
+    <div class="button-row">
+      <!-- POST /api/auth/refresh — public -->
+      <button class="ghost" type="button" (click)="refreshTokens()" [disabled]="busy() !== null">
+        Refresh tokens
+      </button>
+
+      <!-- PUT /api/auth/password — authenticated -->
+      <button class="ghost" type="button" (click)="togglePasswordForm()" [disabled]="busy() !== null">
+        Change password
+      </button>
+
+      <!-- POST /api/admin/cache/jwk/clear — authenticated, ADMIN -->
+      <button class="ghost" type="button" (click)="clearCache()" [disabled]="busy() !== null">
+        Clear JWK cache
+      </button>
+
+      <!-- GET /api/.well-known/jwks.json — public -->
+      <button class="ghost" type="button" (click)="loadJwks()" [disabled]="busy() !== null">
+        View JWKS
+      </button>
+
+      <!-- DELETE /api/auth/account — authenticated -->
+      <button class="ghost danger" type="button" (click)="deleteAccount()" [disabled]="busy() !== null">
+        Delete account
+      </button>
+    </div>
+
+    @if (showPasswordForm()) {
+      <form class="inline-form" [formGroup]="passwordForm" (ngSubmit)="submitPassword()" novalidate>
+        <div class="field">
+          <label for="currentPassword">Current password</label>
+          <input id="currentPassword" type="password" formControlName="currentPassword"
+                 autocomplete="current-password" />
+        </div>
+        <div class="field">
+          <label for="newPassword">New password</label>
+          <input id="newPassword" type="password" formControlName="newPassword"
+                 autocomplete="new-password" />
+          @if (passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.invalid) {
+            <span class="hint">Password must be at least 8 characters.</span>
+          }
+        </div>
+        <div class="button-row">
+          <button class="primary narrow" type="submit" [disabled]="busy() !== null">Save password</button>
+          <button class="ghost" type="button" (click)="togglePasswordForm()">Cancel</button>
+        </div>
+      </form>
+    }
+
+    @if (showJwks()) {
+      <div class="jwks-panel">
+        <p class="muted small"><code>GET /api/.well-known/jwks.json</code> — public keys only</p>
+        @if (jwks(); as document) {
+          <pre>{{ document | json }}</pre>
+        } @else {
+          <p class="muted">Loading…</p>
+        }
+      </div>
+    }
+  </div>
+</div>

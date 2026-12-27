@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: devguard-auth-test
+
+  # Testcontainers PostgreSQL Configuration
+  datasource:
+    url: jdbc:tc:postgresql:16:///devguard_auth_test
+    username: test
+    password: test
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+# JWT Configuration for tests (RS256)
+jwt:
+  key-id: test-key-2026
+  private-key-pem: ""
+  expiration: 3600000  # 1 hour
+  refresh-expiration: 86400000  # 1 day
+  jwk-cache:
+    expire-after-write: 60000  # short TTL keeps cache tests fast
+    maximum-size: 10
+
+# Disable security for tests
+spring.security:
+  user:
+    name: test
+    password: test
+
+logging:
+  level:
+    net.devguard.auth: DEBUG

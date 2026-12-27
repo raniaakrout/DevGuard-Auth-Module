@@ -1,0 +1,23 @@
+<div class="page">
+  <div class="card">
+    <div class="brand">
+      <span class="brand-mark">DG</span>
+      <div>
+        <h1>Google sign-in</h1>
+        <p class="subtitle">DevGuard Auth &middot; finishing your login</p>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <p class="subtitle">Verifying your Google account…</p>
+    }
+
+    @if (errorMessage()) {
+      <div class="banner error" role="alert">{{ errorMessage() }}</div>
+    }
+
+    <p class="footer-link">
+      Back to <a routerLink="/login">sign in</a>
+    </p>
+  </div>
+</div>

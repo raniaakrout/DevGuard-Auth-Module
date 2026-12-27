@@ -1,0 +1,48 @@
+<div class="page">
+  <div class="card">
+    <div class="brand">
+      <span class="brand-mark">DG</span>
+      <div>
+        <h1>Where to next?</h1>
+        <p class="subtitle">DevGuard Auth &middot; signed in</p>
+      </div>
+    </div>
+
+    <p class="muted small">
+      This session works in both places. Pick where to continue.
+    </p>
+
+    <div class="choices">
+      <button type="button" class="choice" (click)="openDashboard()">
+        <span class="choice-title">DevGuard dashboard</span>
+        <span class="choice-desc">
+          JWK cache counters, account details and API actions — this app.
+        </span>
+      </button>
+
+      @if (amiUrl) {
+        <button type="button" class="choice" (click)="openAmi1()"
+                [disabled]="amiUnavailable">
+          <span class="choice-title">Continue to AMI 1</span>
+          <span class="choice-desc">
+            {{ amiUrl }} — the JWTs are passed in the URL fragment.
+          </span>
+        </button>
+      }
+    </div>
+
+    @if (amiUrl && amiUnavailable) {
+      <div class="banner warn" role="alert">
+        The sign-in details are no longer held in this tab.
+        <a routerLink="/login">Sign in again</a> to continue to AMI 1.
+      </div>
+    }
+
+    <label class="remember">
+      <input type="checkbox" [checked]="remember()" (change)="toggleRemember($event)" />
+      <span>Don't ask me again — always go straight to my choice</span>
+    </label>
+
+    <p class="footer-link">Signing out will ask again next time.</p>
+  </div>
+</div>

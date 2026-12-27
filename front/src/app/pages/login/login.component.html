@@ -1,0 +1,62 @@
+<div class="page">
+  <div class="card">
+    <div class="brand">
+      <span class="brand-mark">DG</span>
+      <div>
+        <h1>Sign in</h1>
+        <p class="subtitle">DevGuard Auth &middot; secure access</p>
+      </div>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="banner error" role="alert">{{ errorMessage() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label for="identifier">Email or username</label>
+        <input
+          id="identifier"
+          type="text"
+          formControlName="emailOrUsername"
+          placeholder="alice@devguard.test"
+          autocomplete="username" />
+        @if (form.controls.emailOrUsername.touched && form.controls.emailOrUsername.invalid) {
+          <span class="hint">Email or username is required.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="Your password"
+          autocomplete="current-password" />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <span class="hint">Password is required.</span>
+        }
+      </div>
+
+      <button class="primary" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+
+    @if (googleConfig()?.configured) {
+      <button type="button" class="secondary" (click)="signInWithGoogle()">
+        Continue with Google
+      </button>
+    }
+
+    <p class="footer-link">
+      <a routerLink="/forgot-password">Forgot your password?</a>
+    </p>
+
+    <p class="footer-link">
+      No account yet?
+      <a routerLink="/register">Register</a>
+    </p>
+  </div>
+</div>

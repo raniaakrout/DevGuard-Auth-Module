@@ -1,0 +1,98 @@
+spring:
+  application:
+    name: devguard-auth
+
+  # PostgreSQL — every value comes from the environment (.env, see env.local.ps1)
+  datasource:
+    url: ${DB_URL:}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      idle-timeout: 300000
+      connection-timeout: 20000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  # SMTP for password reset. Leave host empty to log the reset link instead.
+  mail:
+    host: ${SPRING_MAIL_HOST:}
+    port: ${SPRING_MAIL_PORT:587}
+    username: ${SPRING_MAIL_USERNAME:}
+    password: ${SPRING_MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# Server Configuration
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+# JWT Configuration (RS256)
+jwt:
+  key-id: ${JWT_KEY_ID:}
+  # PKCS#8 PEM. When empty, an ephemeral 2048-bit RSA key pair is generated at startup.
+  private-key-pem: ${JWT_PRIVATE_KEY_PEM:}
+  expiration: 900000  # 15 minutes in milliseconds
+  refresh-expiration: 604800000  # 7 days in milliseconds
+  jwk-cache:
+    expire-after-write: 7200000  # 2 hours, longer than access token lifetime
+    maximum-size: 50
+
+# Resilience4j Configuration (for remote calls)
+resilience4j:
+  circuitbreaker:
+    instances:
+      remoteService:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+  retry:
+    instances:
+      remoteService:
+        max-attempts: 3
+        wait-duration: 1s
+
+# Management/Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+# Logging
+logging:
+  level:
+    net.devguard.auth: INFO
+    org.springframework.security: INFO
+
+# Front + Google OAuth (secrets come from the environment, never from this file)
+app:
+  frontend-url: ${FRONTEND_URL:}
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
+    client-secret: ${GOOGLE_CLIENT_SECRET:}
+    redirect-uri: ${GOOGLE_REDIRECT_URI:}
+  # POST /api/users/lookup — batch email check used by AMI 1 before adding a member.
+  users-lookup:
+    rate-limit:
+      limit: 30             # max lookup calls per period (429 + Retry-After above it)
+      period-seconds: 60

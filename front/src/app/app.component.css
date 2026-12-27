@@ -1,0 +1,21 @@
+nav a {
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--dg-radius-sm);
+  border: 1px solid transparent;
+  color: var(--dg-header-text);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+nav a:hover {
+  color: var(--dg-text);
+  background: var(--dg-secondary-bg);
+}
+
+nav a.active {
+  color: #fffaf2;
+  background: #bf8362;
+  border-color: transparent;
+}
